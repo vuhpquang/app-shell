@@ -9,6 +9,7 @@ Used by LaunchApp, Padlet, ZenTask (macOS) as a git submodule at `Vendor/app-she
 (xcodegen: `packages: AppShell: path:`). Not used by Wisp / Quickcast (forks: upstream merges stay clean)
 nor DevKit / Portfolio / Android (other stacks) — they follow the conventions in the hub rule
 `.claude/rules/app-shell.md` instead. Spec + plan: `docs/superpowers/`.
+Design system: `DESIGN.md` (look, tokens, components, render recipe, known gaps). Read it before UI work.
 
 ## Commands
 

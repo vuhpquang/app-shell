@@ -18,4 +18,8 @@ Apps include it as a git submodule at `Vendor/app-shell` and depend on it by pat
 
 macOS 13+. Swift 6 language mode. `swift test` runs the tests.
 
+## License
+
+MIT. See [LICENSE](LICENSE).
+
 © 2026 Ha Phung Quang Vu · [vuhpquang.com](https://vuhpquang.com)

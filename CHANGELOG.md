@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-20
+
+- New product **`TelemetryKit`**: anonymous usage events to Pulse (`https://pulse.vuhpquang.com/e`, wire
+  format in `projects/pulse/docs/superpowers/specs/2026-12-20-pulse-design.md`).
+  `Telemetry.configure(source:identity:)` records `app_launched` (and `app_updated {from, to}` when the
+  version changed since the last launch); `Telemetry.shared?.track(name, props)` for features.
+  Random install UUID (`appShell.telemetry.installId`), on by default (`appShell.telemetry.enabled`),
+  queue file in Application Support (≤ 1000 events, ≤ 500 per day), sent 10 s after launch, hourly and
+  at quit in batches of ≤ 100, 4xx dropped, offline/5xx/429 retried with backoff 1 min → 6 h.
+  DEBUG builds send nothing unless `APPSHELL_TELEMETRY_SEND=1`; `APPSHELL_TELEMETRY_LOG=1` prints payloads.
+- SettingsKit: `ShareUsageDataRow`, and Settings → Updates shows a "Privacy" section with it when
+  `Telemetry.shared` is set. SettingsKit now depends on TelemetryKit.
+
 ## 0.2.7 — 2026-11-15
 
 - Fix: the About window could collapse to ~170 pt wide (text wrapping per character) once the logo was added.

@@ -64,7 +64,9 @@ links in the link colour, release notes as headed bullet lists (`ReleaseNotes`),
   windows).
 - `SettingsKit`: `SettingsShell` (sidebar of app panes, then Updates and About), `SettingsShellStyle`,
   `Panes` (Updates pane: status + button, "Last checked …", notes of an available update, "Check for
-  updates automatically", "Install updates automatically" disabled while auto-check is off).
+  updates automatically", "Install updates automatically" disabled while auto-check is off; then a
+  "Privacy" section with `ShareUsageDataRow` when the app configured TelemetryKit — a stock switch whose
+  label carries the footnote as its second line).
 - `AppShellCore`: `AppIdentity`, `Author`, `AuthorLogo`, `LaunchAtLogin` (`LaunchAtLoginRow` for
   background apps), `Version`.
 - `UpdaterKit`: no UI of its own beyond the states the views show.
@@ -108,7 +110,8 @@ swift run AppShellPreview <dir>
 ```
 
 Writes `about`, `about-natural` (fitting size — the one to check), `whatsnew`, `settings-updates`,
-`settings-about`, `settings-themed` (a `SettingsShellStyle` example), each `-light/-dark.png`. The
+`settings-about`, `settings-themed` (a `SettingsShellStyle` example), each `-light/-dark.png`.
+`settings-updates` includes the Privacy section (the preview configures a `Telemetry` that sends nothing). The
 preview uses a stand-in app (LaunchApp's name and a folder icon) and pretends version 1.5.0 is
 available.
 

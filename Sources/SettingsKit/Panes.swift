@@ -2,15 +2,22 @@ import AboutKit
 import AppShellCore
 import Combine
 import SwiftUI
+import TelemetryKit
 import UpdaterKit
 
-/// Settings → Updates: status, Check / Install, the notes of an available update and the two toggles.
+/// Settings → Updates: status, Check / Install, the notes of an available update and the two toggles;
+/// then "Privacy" with the usage-data switch when the app uses TelemetryKit.
 public struct UpdatesPane: View {
     @ObservedObject var updater: Updater
+    let telemetry: Telemetry?
     @State private var autoCheck = false
     @State private var autoInstall = false
 
-    public init(updater: Updater) { self.updater = updater }
+    /// `telemetry` defaults to `Telemetry.shared`: apps that call `Telemetry.configure` get the Privacy section.
+    public init(updater: Updater, telemetry: Telemetry? = Telemetry.shared) {
+        self.updater = updater
+        self.telemetry = telemetry
+    }
 
     public var body: some View {
         Form {
@@ -46,6 +53,11 @@ public struct UpdatesPane: View {
                 Text(updater.app.updateSourceDescription)
                     .font(.callout)
                     .foregroundStyle(.secondary)
+            }
+            if let telemetry {
+                Section("Privacy") {
+                    ShareUsageDataRow(settings: telemetry.settings)
+                }
             }
         }
         .formStyle(.grouped)
@@ -98,5 +110,29 @@ public struct LaunchAtLoginRow: View {
             }
         }
         .onAppear { enabled = LaunchAtLogin.isEnabled }
+    }
+}
+
+/// "Share anonymous usage data" (TelemetryKit's switch) with what it sends, for Settings → Updates → Privacy
+/// or an app's own pane.
+public struct ShareUsageDataRow: View {
+    public static let footnote = "Sends app launches, updates and the features you use to pulse.vuhpquang.com. "
+        + "No names, files or content, and no IP address is stored."
+
+    let settings: TelemetrySettings
+    @State private var enabled = false
+
+    public init(settings: TelemetrySettings) { self.settings = settings }
+
+    public var body: some View {
+        Toggle(isOn: Binding(get: { enabled }, set: { on in
+            settings.isEnabled = on
+            enabled = settings.isEnabled
+        })) {
+            Text("Share anonymous usage data")
+            Text(Self.footnote)
+        }
+        .onAppear { enabled = settings.isEnabled }
+        .onReceive(settings.changes) { enabled = settings.isEnabled }
     }
 }

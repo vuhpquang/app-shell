@@ -8,6 +8,7 @@ import AppShellCore
 import Combine
 import SettingsKit
 import SwiftUI
+import TelemetryKit
 import UpdaterKit
 
 let out = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "/tmp/appshell-shots")
@@ -80,6 +81,9 @@ MainActor.assumeIsolated {
     NSApp.setActivationPolicy(.accessory)
     let settings = UserDefaultsUpdateSettings(defaults: UserDefaults(suiteName: "appshell-preview")!)
     let updater = Updater(app: app, matcher: .dmg, settings: settings, transport: OfflineTransport())
+    // So Settings → Updates shows its Privacy section. DEBUG builds send nothing (no APPSHELL_TELEMETRY_SEND).
+    Telemetry.configure(source: "launch-app", identity: app,
+                        settings: UserDefaultsTelemetrySettings(defaults: UserDefaults(suiteName: "appshell-preview")!))
     Task { @MainActor in
         await updater.checkNow(userInitiated: true)
         renderNatural("about-natural", AboutView(app: app, updater: updater), expectWidth: ShellTokens.Size.aboutWidth)
@@ -90,7 +94,7 @@ MainActor.assumeIsolated {
             Form { Section { LaunchAtLoginRow(appName: "LaunchApp"); Toggle("Show in Dock", isOn: .constant(true)) } }
                 .formStyle(.grouped)
         }]
-        render("settings-updates", size: CGSize(width: 760, height: 520),
+        render("settings-updates", size: CGSize(width: 760, height: 600),
                SettingsShell(app: app, updater: updater, panes: panes, selection: .constant("updates")))
         render("settings-about", size: CGSize(width: 760, height: 560),
                SettingsShell(app: app, updater: updater, panes: panes, selection: .constant("about")))

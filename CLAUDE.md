@@ -22,6 +22,22 @@ APPSHELL_LIVE=vuhpquang/zentask:zip:ZenTask-:com.vuhpquang.zentask swift test --
 ```
 
 In an app's DEBUG build, `APPSHELL_PRETEND_VERSION=0.0.1` makes the updater see an update.
+TelemetryKit in DEBUG sends nothing (and queues nothing) unless `APPSHELL_TELEMETRY_SEND=1`;
+`APPSHELL_TELEMETRY_LOG=1` prints each event and payload instead of sending.
+
+## Adopting TelemetryKit in an app
+
+1. Add the product: `.product(name: "TelemetryKit", package: "AppShell")` (xcodegen: `- package: AppShell
+   product: TelemetryKit`).
+2. In the app's `App/AppShell+<App>.swift` (where `AppIdentity.<app>` lives), at launch:
+   `Telemetry.configure(source: "<app-depot slug>", identity: .<app>)` — the slug from the hub's
+   `docs/app-depot-apps.json` (`launch-app`, `padlet`, `zentask-macos`, `calslide`, …), which Pulse allow-lists.
+3. At feature entry points: `Telemetry.shared?.track("feature_opened", ["feature": "folders"])`.
+   Names `^[a-z][a-z0-9_]{1,47}$`, prop keys `^[a-zA-Z][a-zA-Z0-9_]{0,31}$`, ≤ 16 props, no personal
+   data (no names, paths, file or task content).
+4. Settings → Updates gets the "Privacy" switch by itself; apps with their own Updates UI place
+   `ShareUsageDataRow(settings: Telemetry.shared!.settings)`.
+5. Release notes mention it ("Shares anonymous usage data; turn it off in Settings → Updates").
 
 ## Layout
 
@@ -45,7 +61,16 @@ In an app's DEBUG build, `APPSHELL_PRETEND_VERSION=0.0.1` makes the updater see 
   `WhatsNewTracker` (`appShell.lastSeenVersion`; silent first run), `WhatsNewView`/`WhatsNewWindow`,
   `ReleaseNotes` (Markdown → blocks).
 - `SettingsKit` — `SettingsShell` (app panes, then Updates + About), `SettingsShellStyle` (optional
-  general styling for themed apps), `UpdatesPane`, `AboutPane`, `LaunchAtLoginRow`.
+  general styling for themed apps), `UpdatesPane`, `AboutPane`, `LaunchAtLoginRow`, `ShareUsageDataRow`.
+- `TelemetryKit` — `Telemetry` (`@MainActor`; `configure(source:identity:endpoint:settings:transport:)` sets
+  `Telemetry.shared` and records `app_launched` / `app_updated`; `track(_:_:)`, `trackUpdate(from:to:)`,
+  `flush()`), `TelemetryValue` (string/int/double/bool literals), `TelemetrySettings` +
+  `UserDefaultsTelemetrySettings` (`appShell.telemetry.enabled`, default on), `TelemetryTransport`
+  (URLSession; fakes in tests), `TelemetryClock`. Keys: `appShell.telemetry.installId` (random UUID),
+  `.lastVersion`, `.day`/`.dayCount` (500/day cap). Queue: `Application Support/<bundle id>/telemetry-queue.json`.
+  Wire format = the Pulse spec (`projects/pulse/docs/superpowers/specs/2026-12-20-pulse-design.md`); the
+  user agent must not be a bare `Name/1.0` (Pulse's bot filter drops those).
+  SettingsKit's `ShareUsageDataRow` is its switch; `UpdatesPane` adds a "Privacy" section when `Telemetry.shared != nil`.
 - `AppShellPreview` — dev-only renderer, not a product.
 
 ## Rules

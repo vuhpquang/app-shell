@@ -13,18 +13,21 @@ let package = Package(
         .library(name: "UpdaterKit", targets: ["UpdaterKit"]),
         .library(name: "AboutKit", targets: ["AboutKit"]),
         .library(name: "SettingsKit", targets: ["SettingsKit"]),
+        .library(name: "TelemetryKit", targets: ["TelemetryKit"]),
     ],
     targets: [
         .target(name: "AppShellCore"),
         .target(name: "UpdaterKit", dependencies: ["AppShellCore"]),
         .target(name: "AboutKit", dependencies: ["AppShellCore", "UpdaterKit"]),
-        .target(name: "SettingsKit", dependencies: ["AppShellCore", "UpdaterKit", "AboutKit"]),
+        .target(name: "TelemetryKit", dependencies: ["AppShellCore"]),
+        .target(name: "SettingsKit", dependencies: ["AppShellCore", "UpdaterKit", "AboutKit", "TelemetryKit"]),
         // Dev-only renderer for design checks (`swift run AppShellPreview <dir>`); not a product.
-        .executableTarget(name: "AppShellPreview", dependencies: ["AboutKit", "SettingsKit"]),
+        .executableTarget(name: "AppShellPreview", dependencies: ["AboutKit", "SettingsKit", "TelemetryKit"]),
         .testTarget(name: "AppShellCoreTests", dependencies: ["AppShellCore"]),
         .testTarget(name: "UpdaterKitTests", dependencies: ["UpdaterKit"]),
         .testTarget(name: "AboutKitTests", dependencies: ["AboutKit"]),
         .testTarget(name: "SettingsKitTests", dependencies: ["SettingsKit"]),
+        .testTarget(name: "TelemetryKitTests", dependencies: ["TelemetryKit"]),
     ],
     swiftLanguageModes: [.v6]
 )

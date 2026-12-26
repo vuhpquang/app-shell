@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-12-26
+
+- Fix: **Done** in What's New also closed the app's main window in SwiftUI-lifecycle apps (`dismiss()` closed
+  What's New, then `NSApp.keyWindow?.performClose` hit the window behind it), which quit apps that terminate after
+  their last window. Done now closes only its own window; `WhatsNewView` takes an optional `onDone`.
+
 ## 0.3.0 — 2026-12-20
 
 - New product **`TelemetryKit`**: anonymous usage events to Pulse (`https://pulse.vuhpquang.com/e`, wire

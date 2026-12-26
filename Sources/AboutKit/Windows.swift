@@ -25,6 +25,8 @@ final class ShellWindow {
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
+
+    func close() { window?.close() }
 }
 
 /// The app menu's "About <App>" window.
@@ -44,16 +46,20 @@ public struct WhatsNewView: View {
     let app: AppIdentity
     let version: String
     let transport: UpdateTransport
+    let onDone: (() -> Void)?
 
     enum Load: Equatable { case loading, loaded(String), failed }
     @State private var load: Load = .loading
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
 
-    public init(app: AppIdentity, version: String, transport: UpdateTransport = URLSessionTransport()) {
+    /// `onDone` nil → `dismiss()` (the view is in a sheet).
+    public init(app: AppIdentity, version: String, transport: UpdateTransport = URLSessionTransport(),
+                onDone: (() -> Void)? = nil) {
         self.app = app
         self.version = version
         self.transport = transport
+        self.onDone = onDone
     }
 
     public var body: some View {
@@ -80,7 +86,7 @@ public struct WhatsNewView: View {
             HStack {
                 Button { openURL(app.releaseURL(version: version)) } label: { Text("View on GitHub") }
                 Spacer()
-                Button { dismiss(); NSApp.keyWindow?.performClose(nil) } label: { Text("Done") }
+                Button { if let onDone { onDone() } else { dismiss() } } label: { Text("Done") }
                     .keyboardShortcut(.defaultAction)
             }
             .padding(.top, ShellTokens.Spacing.m)
@@ -109,7 +115,8 @@ public enum WhatsNewWindow {
                             transport: UpdateTransport = URLSessionTransport()) {
         tracker?.markSeen()
         host.show(title: String(localized: "What's New")) {
-            WhatsNewView(app: app, version: version, transport: transport)
+            // Close this window itself: never `NSApp.keyWindow`, which can be the app's main window.
+            WhatsNewView(app: app, version: version, transport: transport, onDone: { host.close() })
         }
     }
 }
